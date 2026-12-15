@@ -198,6 +198,10 @@ await test("a failed update changes neither the file nor data", () => {
   const bad: ((draft: Data) => unknown)[] = [
     (draft) => (draft.posts["b"] = undefined as never),
     (draft) => (draft.posts["b"] = 1n as never),
+    // NaN and Infinity are not JSON: they must not silently become null
+    (draft) => (draft.log[0] = NaN as never),
+    (draft) => draft.log.push(Infinity as never),
+    (draft) => (draft.posts["b"] = { views: NaN } as never),
     (draft) => (draft.log[5] = "hole"),
     // oxlint-disable-next-line typescript/no-array-delete -- what is tested
     (draft) => delete draft.log[0],

@@ -34,8 +34,16 @@ function fail(reason: string): never {
 function toJSON(value: unknown): string {
   let json: string | undefined;
   try {
-    json = JSON.stringify(value);
+    json = JSON.stringify(value, (_key, nested: unknown) => {
+      // JSON.stringify silently writes NaN and Infinity as null, which
+      // would change the value instead of reporting the mistake
+      if (typeof nested === "number" && !Number.isFinite(nested)) {
+        fail(`${String(nested)} is not JSON: use null, or a finite number`);
+      }
+      return nested;
+    });
   } catch (e) {
+    if (e instanceof TypeError && e.message.startsWith("lowdb:")) throw e;
     fail(`the value is not JSON-serializable: ${(e as Error).message}`);
   }
   if (json === undefined) {
