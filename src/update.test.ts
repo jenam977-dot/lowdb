@@ -197,6 +197,9 @@ await test("a failed update changes neither the file nor data", () => {
   // Values that are not JSON, and holes
   const bad: ((draft: Data) => unknown)[] = [
     (draft) => (draft.posts["b"] = undefined as never),
+    // Assigning undefined over an existing primitive must throw too, not
+    // silently keep the old value
+    (draft) => (draft.log[0] = undefined as never),
     (draft) => (draft.posts["b"] = 1n as never),
     (draft) => (draft.log[5] = "hole"),
     // oxlint-disable-next-line typescript/no-array-delete -- what is tested

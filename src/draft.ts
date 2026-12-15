@@ -203,7 +203,11 @@ export function record<T>(root: Container): Recording<T> {
       const previous = obj[key];
       // The same value, or the same object read from the draft, changes
       // nothing: no line is written. References only, as Immer does
-      if (existed && (previous === value || nodes.get(previous as object)?.proxy === value)) {
+      if (
+        existed &&
+        (previous === value ||
+          (value !== undefined && nodes.get(previous as object)?.proxy === value))
+      ) {
         return true;
       }
       const json = toJSON(value);
